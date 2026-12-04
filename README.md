@@ -71,7 +71,7 @@ The cache is lost on restart and is not durable replay protection. The coordinat
 | Tier | Status | Scope |
 |---|---|---|
 | 0 | Implemented | Deterministic software IQ simulation and refusal-gated state demo |
-| 1 | Partial utilities | Linux thermal / RAPL reads and QPSK WAV generation; no microphone capture / decoder |
+| 1 | Partial utilities | Passive thermal/CPU capture, replay and RC baseline; thermal/RAPL probes and QPSK WAV generation; no microphone capture / decoder |
 | 2 | Proposed | Independently controlled physical emitters and receivers |
 | 3 | Proposed | Calibrated heterogeneous physical domains |
 | 4 | Proposed | Receiver-authorized E-CPU / Virtual Layer integration |
