@@ -80,6 +80,7 @@ class PhysicalObservation:
     magnitude: float
     contributing_sources: tuple[str, ...]
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    uncertainty_radius: float = 0.0
 
     def __post_init__(self) -> None:
         if not isinstance(self.domain, str) or not self.domain.strip():
@@ -106,6 +107,10 @@ class PhysicalObservation:
         )
         if abs(phase_error) > 1e-7:
             raise ValueError("phase_rad must agree with raw_i/raw_q")
+        uncertainty = _finite_number(self.uncertainty_radius, "uncertainty_radius")
+        if uncertainty < 0.0:
+            raise ValueError("uncertainty_radius must be non-negative")
+        object.__setattr__(self, "uncertainty_radius", uncertainty)
         for name, value in values.items():
             object.__setattr__(self, name, value)
 
@@ -139,6 +144,7 @@ class PhysicalObservation:
             "raw_q": round(self.raw_q, 12),
             "phase_rad": round(self.phase_rad, 12),
             "magnitude": round(self.magnitude, 12),
+            "uncertainty_radius": round(self.uncertainty_radius, 12),
             "contributing_sources": list(self.contributing_sources),
             "metadata": _thaw_json(self.metadata),
         }
