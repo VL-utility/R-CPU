@@ -23,7 +23,7 @@ For symbol tick t, the Tier 0 simulator computes
 
     y[t] = sum_i (g_i exp(j phi_i) x[i,t] + r_i exp(j psi_i) y[t-1]) + n[t]
 
-where g and phi are direct-path gain and phase, r and psi describe an optional one-tick echo, and n is complex Gaussian noise. The simulator advances ticks once and in strictly increasing order; a returned tick cannot be changed or re-observed.
+where g and phi are direct-path gain and phase, r and psi describe an optional one-tick echo, and n is complex Gaussian noise. The simulator advances ticks once and contiguously after its initial tick; staged bursts cannot be skipped, and a returned tick cannot be changed or re-observed.
 
 The observation envelope also carries an optional non-negative IQ uncertainty radius epsilon. This is a calibrated Euclidean error bound supplied by a real driver; the Tier 0 simulator defaults to zero measurement uncertainty because its noisy sample is the exact output of the software model.
 
