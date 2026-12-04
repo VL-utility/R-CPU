@@ -13,7 +13,9 @@ from rcpu.signal8 import (
 )
 
 
-def observation(phase: float, amplitude: float = 2.0) -> PhysicalObservation:
+def observation(
+    phase: float, amplitude: float = 2.0, uncertainty_radius: float = 0.0
+) -> PhysicalObservation:
     sample = cmath.rect(amplitude, phase)
     return PhysicalObservation(
         domain="test.iq",
@@ -24,6 +26,7 @@ def observation(phase: float, amplitude: float = 2.0) -> PhysicalObservation:
         phase_rad=phase,
         magnitude=amplitude,
         contributing_sources=("a", "b"),
+        uncertainty_radius=uncertainty_radius,
     )
 
 
@@ -61,6 +64,13 @@ class Signal8BridgeTests(unittest.TestCase):
         value = components.to_virtual_layer_value(FakeSignalPhasorValue)
         self.assertEqual(value.observer, 1)
         self.assertAlmostEqual(value.phase_error_bound, 0.01)
+
+    def test_iq_error_radius_induces_conservative_phase_bound(self) -> None:
+        obs = observation(math.pi / 4, amplitude=2.0, uncertainty_radius=0.2)
+        components = signal8_components(obs)
+        self.assertAlmostEqual(components.phase_error_bound, math.asin(0.1))
+        with self.assertRaises(ValueError):
+            signal8_components(obs, phase_error_bound=0.01)
 
     def test_zero_sample_has_no_signal8_phase(self) -> None:
         zero = PhysicalObservation(
