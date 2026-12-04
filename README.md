@@ -118,3 +118,24 @@ The first encoder is intentionally small. It does not perform spectral analysis,
 Thermal-zone probe records include a `monotonic_ns` timestamp so repeated passive readings can be assembled into PSA windows. This is the host observation time, not the sensor's internal conversion timestamp or a calibration guarantee. Callers must establish an appropriate measurement-error bound before using those readings in PSA state updates.
 
 The existing `PhysicalObservation`, QPSK refusal gate, Signal8 bridge and receiver-owned Virtual Layer / E-CPU authority boundary are unchanged.
+
+
+## Passive thermal capture and replay
+
+R-CPU 0.4.0 adds a passive thermal-memory experiment path:
+
+- `rcpu.thermal` captures host-reported thermal zones and interval-ending system-wide CPU busy fraction;
+- JSONL captures have a SHA-256 integrity chain and are atomically written, then verified during replay;
+- missing sensors and unavailable CPU counters remain explicit;
+- `encode_thermal_windows` creates PSA frames only when the caller supplies an explicit absolute temperature error bound;
+- a first-order thermal RC model is fitted on an early chronological segment and scored on a later held-out segment against a persistence baseline.
+
+Run a passive capture on a Linux host:
+
+    rcpu-thermal-capture thermal-session.jsonl --samples 180 --interval 1
+
+Replay and evaluate one thermal zone (the uncertainty bound must come from an actual sensor specification or defensible calibration):
+
+    rcpu-thermal-analyze thermal-session.jsonl --zone thermal_zone0 --uncertainty-c 0.5 --window-size 5
+
+This experiment does not generate workloads or change fan, clock, power or firmware controls. CPU busy fraction is aggregate host utilization, not process-specific attribution. A hash chain detects accidental modification or truncation; it does not authenticate the machine or protect against an editor who recomputes the chain. A fitted RC model is exploratory evidence only. The model is not evidence of a general-purpose physical computer.
