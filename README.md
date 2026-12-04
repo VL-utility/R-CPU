@@ -25,6 +25,8 @@ For symbol tick t, the Tier 0 simulator computes
 
 where g and phi are direct-path gain and phase, r and psi describe an optional one-tick echo, and n is complex Gaussian noise. The simulator advances ticks once and in strictly increasing order; a returned tick cannot be changed or re-observed.
 
+The observation envelope also carries an optional non-negative IQ uncertainty radius epsilon. This is a calibrated Euclidean error bound supplied by a real driver; the Tier 0 simulator defaults to zero measurement uncertainty because its noisy sample is the exact output of the software model.
+
 The unit-energy QPSK symbols are
 
     Q0 = (1 + j) / sqrt(2)
@@ -34,7 +36,7 @@ The unit-energy QPSK symbols are
 
 For configured exact quorum q, ideal constructive targets are q Qk. The gate requires exactly q distinct source labels, rejects the destructive null zone, and authorizes only samples strictly inside one non-overlapping target disk:
 
-    |y[t] - q Qk| < acceptance_radius
+    |y[t] - q Qk| + epsilon < acceptance_radius
 
 Fewer than q distinct source labels yield INSUFFICIENT_QUORUM; more than q, destructive interference, and off-lattice samples yield CONFLICT. Source labels are claims inside the observation envelope, not authenticated identities. A real receiver must bind physical sources to independently trusted identities before treating them as a security quorum.
 
@@ -53,11 +55,11 @@ The rcpu.signal8 module contains only this mapping and an observation adapter. I
 
     components.to_virtual_layer_value(SignalPhasorValue)
 
-The Signal8 backend remains the source of truth for observer reframing, phasor arithmetic and three-valued branch semantics.
+The Signal8 backend remains the source of truth for observer reframing, phasor arithmetic and three-valued branch semantics. The adapter derives a conservative phase-error bound asin(epsilon / |y|) when the uncertainty disk excludes the origin; an explicitly supplied calibration bound must be at least this large. A disk that reaches the origin has no useful bounded phase and yields a pi-radian bound.
 
 ## State transition and limits
 
-RCPUCoordinator provides a process-local example of evidence-gated state mutation. It uses a lock, optional predecessor / generation checks, and an in-memory observation-digest replay cache. A refused observation leaves registers, generation and high-water digest unchanged.
+RCPUCoordinator provides a process-local example of evidence-gated state mutation. It uses a lock, optional predecessor / generation checks, and an in-memory observation-digest replay cache. A refused observation leaves registers, generation and high-water digest unchanged. The QAM gate admits only when the complete closed uncertainty ball is strictly contained in one acceptance disk; uncertainty intersecting the destructive null zone or a target boundary is refused.
 
 The cache is lost on restart and is not durable replay protection. The coordinator does not authenticate source labels or persist effects. Production integration must use the existing Virtual Layer receiver-owned authority, write-ahead effect ledger, compare-and-swap state and quorum / continuity contracts. Signal agreement and authority quorum are different concepts:
 
