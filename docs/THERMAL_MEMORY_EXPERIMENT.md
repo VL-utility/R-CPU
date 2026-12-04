@@ -14,16 +14,16 @@ The initial model is deliberately simple. It tests whether a one-time-constant t
 
 On a Linux host, run:
 
-\`\`\`sh
+```sh
 rcpu-thermal-capture thermal-session.jsonl --samples 180 --interval 1
-\`\`\`
+```
 
 Each sample records:
 
 - sequence number;
 - host monotonic timestamp and UTC wall-clock timestamp;
-- each readable \`/sys/class/thermal/thermal_zone*/temp\` value and reported zone type;
-- aggregate system CPU busy fraction from \`/proc/stat\`, when available.
+- each readable `/sys/class/thermal/thermal_zone*/temp` value and reported zone type;
+- aggregate system CPU busy fraction from `/proc/stat`, when available.
 
 The aggregate CPU busy fraction is computed from deltas in the Linux aggregate CPU counters. Idle and I/O-wait time are excluded from busy time. Guest and guest-nice counters are not added a second time because Linux includes them in user/nice accounting.
 
@@ -51,14 +51,14 @@ The digest chain detects accidental edits, corruption and truncation. It is not 
 
 To encode thermal readings into PSA feature windows:
 
-\`\`\`sh
-rcpu-thermal-analyze thermal-session.jsonl \\
-  --zone thermal_zone0 \\
-  --uncertainty-c 0.5 \\
+```sh
+rcpu-thermal-analyze thermal-session.jsonl \
+  --zone thermal_zone0 \
+  --uncertainty-c 0.5 \
   --window-size 5
-\`\`\`
+```
 
-The \`--uncertainty-c\` argument is mandatory. It must be an absolute temperature error bound justified by the sensor specification or an independent calibration. The program does not infer a sensor accuracy from decimal formatting or from the Linux interface. A number typed at the command line is an operator assertion; it does not become hardware calibration merely by being recorded.
+The `--uncertainty-c` argument is mandatory. It must be an absolute temperature error bound justified by the sensor specification or an independent calibration. The program does not infer a sensor accuracy from decimal formatting or from the Linux interface. A number typed at the command line is an operator assertion; it does not become hardware calibration merely by being recorded.
 
 Missing zone readings remain missing. Windows with fewer than two valid temperature samples are skipped and counted. Other incomplete windows produce PSA missing-sample flags and sample-coverage confidence. PSA feature uncertainty is propagated through level, actual-time slope and mean-square energy.
 
