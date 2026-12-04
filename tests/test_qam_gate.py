@@ -8,7 +8,12 @@ from rcpu.qam_gate import DecisionStatus, QAMRefusalGate, QPSK_SYMBOLS
 from rcpu.sim_iq import EmitterBurst, SimIQBus
 
 
-def observation(sample: complex, sources: tuple[str, ...], tick: int = 1) -> PhysicalObservation:
+def observation(
+    sample: complex,
+    sources: tuple[str, ...],
+    tick: int = 1,
+    uncertainty_radius: float = 0.0,
+) -> PhysicalObservation:
     return PhysicalObservation(
         domain="test.iq",
         symbol_tick=tick,
@@ -18,6 +23,7 @@ def observation(sample: complex, sources: tuple[str, ...], tick: int = 1) -> Phy
         phase_rad=math.atan2(sample.imag, sample.real) if abs(sample) else 0.0,
         magnitude=abs(sample),
         contributing_sources=sources,
+        uncertainty_radius=uncertainty_radius,
     )
 
 
@@ -62,6 +68,23 @@ class QAMGateTests(unittest.TestCase):
         decision = self.gate.evaluate(observation(sample, ("a", "b")))
         self.assertEqual(decision.status, DecisionStatus.CONFLICT)
 
+    def test_uncertainty_crossing_target_boundary_is_refused(self) -> None:
+        target = 2 * QPSK_SYMBOLS["Q0"]
+        sample = target + complex(0.30, 0.0)
+        decision = self.gate.evaluate(
+            observation(sample, ("a", "b"), uncertainty_radius=0.20)
+        )
+        self.assertEqual(decision.status, DecisionStatus.CONFLICT)
+        self.assertEqual(decision.reason, "uncertainty_crosses_acceptance_boundary")
+
+    def test_uncertainty_intersecting_null_zone_is_refused(self) -> None:
+        sample = complex(0.60, 0.0)
+        decision = self.gate.evaluate(
+            observation(sample, ("a", "b"), uncertainty_radius=0.10)
+        )
+        self.assertEqual(decision.status, DecisionStatus.CONFLICT)
+        self.assertEqual(decision.reason, "uncertainty_intersects_null_zone")
+
     def test_overlapping_acceptance_disks_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             QAMRefusalGate(
@@ -85,11 +108,13 @@ class SimIQBusTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bus.excite(EmitterBurst("c", 1, QPSK_SYMBOLS["Q0"]))
 
-    def test_ticks_must_be_observed_in_order(self) -> None:
+    def test_ticks_must_be_observed_contiguously(self) -> None:
         bus = SimIQBus()
         bus.observe(2)
         with self.assertRaises(ValueError):
             bus.observe(1)
+        with self.assertRaises(ValueError):
+            bus.observe(4)
 
 
 if __name__ == "__main__":
