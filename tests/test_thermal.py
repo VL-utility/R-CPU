@@ -176,8 +176,8 @@ class ThermalPSAIntegrationTests(unittest.TestCase):
             window_size=3,
         )
         self.assertEqual(batch.skipped_windows, 1)
-        self.assertEqual(len(batch.frames), 1)
-        self.assertAlmostEqual(batch.frames[0].confidence, 2 / 3)
+        self.assertEqual(len(batch.frames), 2)
+        self.assertTrue(all(abs(frame.confidence - 2 / 3) < 1e-12 for frame in batch.frames)
 
     def test_thermal_rc_model_beats_persistence_on_held_out_synthetic_data(self) -> None:
         tau, beta0, beta1, dt = 7.0, 32.0, 15.0, 1.0
