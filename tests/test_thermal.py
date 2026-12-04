@@ -205,7 +205,7 @@ class ThermalPSAIntegrationTests(unittest.TestCase):
     def test_model_rejects_insufficient_or_constant_workload(self) -> None:
         points = tuple(
             ThermalPoint(i * 1_000_000_000, 30.0 + i * 0.1, 0.5 if i else None)
-            for i in range(8)
+            for i in range(10)
         )
         with self.assertRaisesRegex(ValueError, "variation"):
             fit_thermal_rc_baseline(points)
