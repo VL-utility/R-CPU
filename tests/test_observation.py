@@ -38,6 +38,20 @@ class ObservationContractTests(unittest.TestCase):
                 contributing_sources=("a",),
             )
 
+    def test_negative_uncertainty_radius_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            PhysicalObservation(
+                domain="test.iq",
+                symbol_tick=1,
+                monotonic_ns=1,
+                raw_i=1.0,
+                raw_q=0.0,
+                phase_rad=0.0,
+                magnitude=1.0,
+                contributing_sources=("a",),
+                uncertainty_radius=-0.01,
+            )
+
     def test_domain_rejects_invalid_sampling_geometry(self) -> None:
         with self.assertRaises(ValueError):
             AddressDomain("bad", "test", 100.0, 0.0)
