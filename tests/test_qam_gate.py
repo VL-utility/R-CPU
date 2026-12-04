@@ -116,6 +116,12 @@ class SimIQBusTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bus.observe(4)
 
+    def test_staged_earlier_tick_cannot_be_silently_skipped(self) -> None:
+        bus = SimIQBus()
+        bus.excite(EmitterBurst("a", 1, QPSK_SYMBOLS["Q0"]))
+        with self.assertRaises(ValueError):
+            bus.observe(2)
+
 
 if __name__ == "__main__":
     unittest.main()
