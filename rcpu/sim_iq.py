@@ -128,6 +128,8 @@ class SimIQBus:
             raise ValueError("symbol_tick must be a non-negative integer")
         if symbol_tick <= self._last_observed_tick:
             raise ValueError("symbol ticks must be observed once in strictly increasing order")
+        if any(staged_tick < symbol_tick for staged_tick in self._bursts):
+            raise ValueError("cannot skip a tick that already has staged emitter bursts")
         if self._last_observed_tick >= 0 and symbol_tick != self._last_observed_tick + 1:
             raise ValueError("simulated symbol ticks must be contiguous; gaps need explicit samples")
 
