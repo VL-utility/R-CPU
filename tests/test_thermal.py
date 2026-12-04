@@ -169,7 +169,8 @@ class ThermalPSAIntegrationTests(unittest.TestCase):
             ThermalPoint(0, 30.0, None),
             ThermalPoint(1_000_000_000, None, 0.2),
             ThermalPoint(2_000_000_000, 32.0, 0.3),
-            ThermalPoint(3_000_000_000, 33.0, 0.4),
+            ThermalPoint(3_000_000_000, None, 0.4),
+            ThermalPoint(4_000_000_000, 33.0, 0.5),
         )
         batch = encode_thermal_windows(
             points, zone_name="thermal_zone0", channel_id=1, uncertainty_c=0.1,
