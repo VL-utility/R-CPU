@@ -73,17 +73,29 @@ class Signal8Components:
 def signal8_components(
     observation: PhysicalObservation,
     *,
-    phase_error_bound: float,
+    phase_error_bound: float | None = None,
     observer: int = 1,
 ) -> Signal8Components:
     """Normalize IQ into Signal8 shape without snapping measured phase.
 
-    A calibrated phase-error bound must be supplied. Amplitude and observation
-    provenance remain separate; arbitrary measured phase is not an accepted
-    QPSK symbol merely because it has been normalized to unit magnitude.
+    The Euclidean IQ error radius induces a conservative angular bound
+    asin(radius / magnitude) while the uncertainty disk excludes the origin.
+    A caller may supply a larger calibration bound, but not a smaller one.
+    Amplitude and observation provenance remain separate; measured phase is
+    never snapped to an accepted QPSK symbol by this adapter.
     """
     if observation.magnitude <= 0.0:
         raise ValueError("zero-magnitude observation has no defined phasor")
+    ratio = observation.uncertainty_radius / observation.magnitude
+    derived_bound = math.pi if ratio >= 1.0 else math.asin(ratio)
+    if phase_error_bound is None:
+        phase_error_bound = derived_bound
+    else:
+        phase_error_bound = float(phase_error_bound)
+        if not math.isfinite(phase_error_bound) or not 0.0 <= phase_error_bound <= math.pi:
+            raise ValueError("phase_error_bound must be finite and within [0, pi]")
+        if phase_error_bound + 1e-12 < derived_bound:
+            raise ValueError("phase_error_bound is smaller than the bound implied by IQ uncertainty")
     phasor = observation.complex_sample / observation.magnitude
     return Signal8Components(
         phasor=phasor,
