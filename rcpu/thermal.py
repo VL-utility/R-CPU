@@ -278,7 +278,9 @@ def cpu_busy_fraction(
         return None
     if len(previous) != len(current):
         return None
-    delta_total = sum(current) - sum(previous)
+    # Linux guest and guest_nice are already included in user and nice.
+    # Count only the first eight aggregate fields to avoid double counting.
+    delta_total = sum(current[:8]) - sum(previous[:8])
     delta_idle = (current[3] - previous[3])
     if len(current) > 4:
         delta_idle += current[4] - previous[4]  # iowait is treated as idle
