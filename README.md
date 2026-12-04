@@ -96,6 +96,8 @@ The demo exercises constructive agreement, destructive cancellation and off-latt
 - rcpu/signal8.py — Virtual Layer Signal8 representation bridge
 - rcpu/coordinator.py — in-memory evidence-gated state transition
 - rcpu/tier1_probe.py — host probes and acoustic WAV generator
+- rcpu/thermal.py — passive thermal capture, integrity-checked replay and RC baseline
+- docs/THERMAL_MEMORY_EXPERIMENT.md — capture protocol and evidence limits
 - tests/ — regression tests
 
 ## Next falsifiable construction
@@ -115,12 +117,14 @@ The `rcpu.psa` module adds a modality-neutral scalar feature contract alongside 
 
 The first encoder is intentionally small. It does not perform spectral analysis, microphone capture, sensor attestation, or authority decisions. A valid sample must carry an explicit finite uncertainty bound; unknown uncertainty is not silently treated as zero. Partial feature frames require explicit opt-in at the state transition. See [`docs/PSA_RCPU_SPEC.md`](docs/PSA_RCPU_SPEC.md) for the equations, data contract and acceptance criteria.
 
-Thermal-zone probe records include a `monotonic_ns` timestamp so repeated passive readings can be assembled into PSA windows. This is the host observation time, not the sensor's internal conversion timestamp or a calibration guarantee. Callers must establish an appropriate measurement-error bound before using those readings in PSA state updates.
+Thermal-zone probe records include a `timestamp_ns` monotonic host-read timestamp so repeated passive readings can be assembled into PSA windows. This is the host observation time, not the sensor's internal conversion timestamp or a calibration guarantee. Callers must establish an appropriate measurement-error bound before using those readings in PSA state updates.
 
 The existing `PhysicalObservation`, QPSK refusal gate, Signal8 bridge and receiver-owned Virtual Layer / E-CPU authority boundary are unchanged.
 
 
 ## Passive thermal capture and replay
+
+See [`docs/THERMAL_MEMORY_EXPERIMENT.md`](docs/THERMAL_MEMORY_EXPERIMENT.md) for the experiment protocol, model equations and measurement limits.
 
 R-CPU 0.4.0 adds a passive thermal-memory experiment path:
 
