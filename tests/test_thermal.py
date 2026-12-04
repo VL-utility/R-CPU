@@ -94,6 +94,10 @@ class PassiveCaptureTests(unittest.TestCase):
         previous = (100, 0, 50, 100, 10)
         current = (120, 0, 60, 105, 15)
         self.assertAlmostEqual(cpu_busy_fraction(previous, current), 0.75)
+        # Guest fields are already included in user/nice and must not be counted twice.
+        previous_guest = (100, 0, 50, 100, 10, 0, 0, 0, 0, 0)
+        current_guest = (120, 0, 60, 105, 15, 0, 0, 0, 50, 0)
+        self.assertAlmostEqual(cpu_busy_fraction(previous_guest, current_guest), 0.75)
         self.assertIsNone(cpu_busy_fraction(previous, previous))
 
     def test_capture_session_is_passive_and_timestamps_interval_workload(self) -> None:
@@ -178,7 +182,7 @@ class ThermalPSAIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(batch.skipped_windows, 1)
         self.assertEqual(len(batch.frames), 2)
-        self.assertTrue(all(abs(frame.confidence - 2 / 3) < 1e-12 for frame in batch.frames)
+        self.assertTrue(all(abs(frame.confidence - 2 / 3) < 1e-12 for frame in batch.frames))
 
     def test_thermal_rc_model_beats_persistence_on_held_out_synthetic_data(self) -> None:
         tau, beta0, beta1, dt = 7.0, 32.0, 15.0, 1.0
