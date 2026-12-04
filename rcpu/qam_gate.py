@@ -122,6 +122,7 @@ class QAMRefusalGate:
                 },
                 "quorum_semantics": "exact_distinct_source_count",
                 "acceptance_boundary": "strict_open_disk",
+                "uncertainty_semantics": "closed_euclidean_ball_containment",
             }
         )
 
@@ -160,12 +161,21 @@ class QAMRefusalGate:
             )
 
         sample = obs.complex_sample
-        if abs(sample) <= self.null_conflict_radius:
+        sample_magnitude = abs(sample)
+        uncertainty = obs.uncertainty_radius
+        if sample_magnitude + uncertainty <= self.null_conflict_radius:
             return self._decision(
                 obs,
                 DecisionStatus.CONFLICT,
                 "destructive_interference_null_zone",
-                distance=abs(sample),
+                distance=sample_magnitude,
+            )
+        if sample_magnitude - uncertainty <= self.null_conflict_radius:
+            return self._decision(
+                obs,
+                DecisionStatus.CONFLICT,
+                "uncertainty_intersects_null_zone",
+                distance=sample_magnitude,
             )
 
         nearest_label: str | None = None
@@ -176,7 +186,7 @@ class QAMRefusalGate:
                 nearest_distance = distance
                 nearest_label = label
 
-        if nearest_label is not None and nearest_distance < self.acceptance_radius:
+        if nearest_label is not None and nearest_distance + uncertainty < self.acceptance_radius:
             return self._decision(
                 obs,
                 DecisionStatus.AUTHORIZED,
@@ -185,9 +195,14 @@ class QAMRefusalGate:
                 symbol=nearest_label,
             )
 
+        reason = (
+            "uncertainty_crosses_acceptance_boundary"
+            if nearest_distance < self.acceptance_radius
+            else "guard_band_off_lattice_refusal"
+        )
         return self._decision(
             obs,
             DecisionStatus.CONFLICT,
-            "guard_band_off_lattice_refusal",
+            reason,
             distance=nearest_distance,
         )
